@@ -4,7 +4,15 @@ title: "Travis Cao"
 description: "Technical Solutions Team Lead at Epic"
 logo: 'assets/images/logo.png'
 show_downloads: true
-    
+
+url: "https://scaotravis.github.io"
+baseurl: ""
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-feed
+
 # Collections
 collections:
   pages: 
