@@ -1,46 +1,47 @@
-# Deploy Jekyll site to GitHub Pages (audit finding D4) — FIXED version
+# Deploy Jekyll site to GitHub Pages (audit finding D4) — FIXED version 2
 #
 # WHY THIS FILE EXISTS
 # -------------------
-# Travis added .github/workflows/jekyll.yml from VSCode on 2026-12-08
-# (commit b5823acc), but its first run (run 48231612635) failed at startup
-# with 0 jobs: the repo's Actions policy only allows actions from a
-# repository owned by scaotravis or created by GitHub, and the workflow
-# used ruby/setup-ruby@v1 and lycheeverse/lychee-action@v2 (both
-# third-party), so GitHub refused to run it.
+# Run 1 (48231612635) failed at startup: the repo's Actions policy only
+# allows actions from a repository owned by scaotravis or created by
+# GitHub, and the workflow used ruby/setup-ruby@v1 and
+# lycheeverse/lychee-action@v2 (both third-party).
 #
-# WHAT CHANGED FROM THE FAILED VERSION
-# ------------------------------------
-# - REMOVED the lychee link-check step entirely (it was advisory only).
-# - REMOVED ruby/setup-ruby@v1. Ruby is now installed with apt
-#   (ruby-full + ruby-dev + build-essential, then `gem install bundler`),
-#   so the workflow uses only GitHub-created actions:
-#   actions/checkout@v4, actions/upload-pages-artifact@v3,
-#   actions/deploy-pages@v4. ruby-dev is required: without the Ruby
-#   headers, native extensions (bigdecimal, json, eventmachine) fail
-#   to build during `bundle install`.
-# - Kept: Ruby 3.4 / Jekyll 4.x build from the repo's Gemfile /
-#   Gemfile.lock (lockfile: Jekyll 4.4.1, Ruby 3.4.5), the localhost-URL
-#   guard (fails the build if 0.0.0.0:4000 appears in _site/), and
-#   deploy to Pages only on push to master.
+# Run 2 (48232565380, commit 10683d5, the v1 fixed file) got past startup
+# but failed in the build job after 28s with exit code 127 — command not
+# found. The cause: `gem install bundler` installs the `bundle` executable
+# into the user gem bin directory, which is NOT on PATH in later steps,
+# so the next step's `bundle install` fails with "bundle: command not
+# found" (exit 127).
+#
+# WHAT CHANGED IN V2
+# ------------------
+# - Bundler is installed to $HOME/.gem and that bin directory is added to
+#   PATH for all later steps via $GITHUB_PATH, with GEM_HOME set via
+#   $GITHUB_ENV. `bundle --version` now runs in the same step, so a
+#   missing `bundle` fails fast with a clear message instead of a bare 127.
+# - Bundler 2.3.17 is installed explicitly, matching BUNDLED WITH in
+#   Gemfile.lock (avoids a version mismatch rewriting the lockfile).
+# - Gems install under GEM_HOME ($HOME/.gem), which the runner can write
+#   to without sudo.
+# - Kept from v1: no lychee step, no ruby/setup-ruby, only GitHub-created
+#   actions (actions/checkout@v4, actions/upload-pages-artifact@v3,
+#   actions/deploy-pages@v4); Ruby via apt (ruby-full + ruby-dev +
+#   build-essential); localhost-URL guard; deploy only on push to master.
 #
 # HOW TO APPLY
 # ------------
-# Option A (recommended): save this file as .github/workflows/jekyll.yml
-# in VSCode (replacing the current file) and push it to master. A push to
-# master will then trigger the workflow and deploy the site.
+# Save this file as .github/workflows/jekyll.yml in VSCode (replacing the
+# current file) and push it to master. A push to master triggers the
+# workflow and deploys the site.
 #
-# Option B: instead of this file, change the repo's Actions policy at
+# ALTERNATIVE (if this still fails): change the repo's Actions policy at
 # Settings → Actions → General → "Allow all actions and reusable
-# workflows" (or allow the specific third-party actions). That would let
-# the original workflow (ruby/setup-ruby@v1 + lychee) run unchanged.
-#
-# NOTE: apt's ruby-full on ubuntu-latest (Ruby 3.2.3) is older than the
-# lockfile's Ruby 3.4.5, but `bundle install` was verified to resolve
-# and install the locked gems under Ruby 3.2.3 (the Gemfile pins the
-# Jekyll line, not an exact Ruby). If a future gem ever requires a
-# newer Ruby, use Option B, or build Ruby 3.4.5 from source in the
-# workflow instead of the apt step.
+# workflows", then the original workflow (ruby/setup-ruby@v1 + lychee)
+# can run unchanged. That also gets Ruby 3.4.5, matching the lockfile's
+# RUBY VERSION (apt's ruby-full is 3.2.3; `bundle install` was verified
+# to complete under it locally, but if a future gem requires a newer
+# Ruby, use that alternative instead).
 name: Deploy Jekyll site to Pages
 
 on:
@@ -66,11 +67,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Ruby and build tools
+      - name: Install Ruby and Bundler
         run: |
           sudo apt-get update
           sudo apt-get install -y ruby-full ruby-dev build-essential
-          gem install bundler
+          export GEM_HOME="$HOME/.gem"
+          export PATH="$GEM_HOME/bin:$PATH"
+          echo "GEM_HOME=$GEM_HOME" >> "$GITHUB_ENV"
+          echo "$GEM_HOME/bin" >> "$GITHUB_PATH"
+          echo "$(ruby -e 'puts Gem.user_dir')/bin" >> "$GITHUB_PATH"
+          gem install bundler -v 2.3.17
+          bundle --version
 
       - name: Install gems
         run: bundle install
