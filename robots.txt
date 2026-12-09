@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://scaotravis.github.io/sitemap.xml
