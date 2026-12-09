@@ -1,18 +1,46 @@
-# Deploy Jekyll site to GitHub Pages (audit finding D4)
+# Deploy Jekyll site to GitHub Pages (audit finding D4) — FIXED version
 #
-# This is the workflow PR #3 described but that never landed in the repo:
-# `.github/workflows/jekyll.yml` was missing from master after the merge
-# (only `.github/dependabot.yml` is present in `.github/`).
-# Without it, a Pages source of "GitHub Actions" has nothing to run, so
-# pushes to master do not deploy.
+# WHY THIS FILE EXISTS
+# -------------------
+# Travis added .github/workflows/jekyll.yml from VSCode on 2026-12-08
+# (commit b5823acc), but its first run (run 48231612635) failed at startup
+# with 0 jobs: the repo's Actions policy only allows actions from a
+# repository owned by scaotravis or created by GitHub, and the workflow
+# used ruby/setup-ruby@v1 and lycheeverse/lychee-action@v2 (both
+# third-party), so GitHub refused to run it.
 #
-# Behaviour, as described in PR #3 / README:
-# - Builds on every push to master and on pull requests (build-only there)
-# - Ruby 3.4 / Jekyll 4.x from the repo's Gemfile / Gemfile.lock
-#   (lockfile: Jekyll 4.4.1, Ruby 3.4.5)
-# - Fails the build if a localhost URL (0.0.0.0:4000) appears in _site/
-# - Advisory link check with lychee (non-blocking)
-# - Deploys _site/ to Pages only on push to master
+# WHAT CHANGED FROM THE FAILED VERSION
+# ------------------------------------
+# - REMOVED the lychee link-check step entirely (it was advisory only).
+# - REMOVED ruby/setup-ruby@v1. Ruby is now installed with apt
+#   (ruby-full + ruby-dev + build-essential, then `gem install bundler`),
+#   so the workflow uses only GitHub-created actions:
+#   actions/checkout@v4, actions/upload-pages-artifact@v3,
+#   actions/deploy-pages@v4. ruby-dev is required: without the Ruby
+#   headers, native extensions (bigdecimal, json, eventmachine) fail
+#   to build during `bundle install`.
+# - Kept: Ruby 3.4 / Jekyll 4.x build from the repo's Gemfile /
+#   Gemfile.lock (lockfile: Jekyll 4.4.1, Ruby 3.4.5), the localhost-URL
+#   guard (fails the build if 0.0.0.0:4000 appears in _site/), and
+#   deploy to Pages only on push to master.
+#
+# HOW TO APPLY
+# ------------
+# Option A (recommended): save this file as .github/workflows/jekyll.yml
+# in VSCode (replacing the current file) and push it to master. A push to
+# master will then trigger the workflow and deploy the site.
+#
+# Option B: instead of this file, change the repo's Actions policy at
+# Settings → Actions → General → "Allow all actions and reusable
+# workflows" (or allow the specific third-party actions). That would let
+# the original workflow (ruby/setup-ruby@v1 + lychee) run unchanged.
+#
+# NOTE: apt's ruby-full on ubuntu-latest (Ruby 3.2.3) is older than the
+# lockfile's Ruby 3.4.5, but `bundle install` was verified to resolve
+# and install the locked gems under Ruby 3.2.3 (the Gemfile pins the
+# Jekyll line, not an exact Ruby). If a future gem ever requires a
+# newer Ruby, use Option B, or build Ruby 3.4.5 from source in the
+# workflow instead of the apt step.
 name: Deploy Jekyll site to Pages
 
 on:
@@ -38,11 +66,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.4"
-          bundler-cache: true
+      - name: Install Ruby and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ruby-full ruby-dev build-essential
+          gem install bundler
+
+      - name: Install gems
+        run: bundle install
 
       - name: Build with Jekyll
         run: bundle exec jekyll build
@@ -55,12 +86,6 @@ jobs:
             echo "Localhost URLs found in _site/ — refusing to deploy."
             exit 1
           fi
-
-      - name: Check links (advisory, non-blocking)
-        uses: lycheeverse/lychee-action@v2
-        continue-on-error: true
-        with:
-          args: --no-progress --verbose _site
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
