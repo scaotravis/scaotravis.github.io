@@ -1,0 +1,80 @@
+# Deploy Jekyll site to GitHub Pages (audit finding D4)
+#
+# This is the workflow PR #3 described but that never landed in the repo:
+# `.github/workflows/jekyll.yml` was missing from master after the merge
+# (only `.github/dependabot.yml` is present in `.github/`).
+# Without it, a Pages source of "GitHub Actions" has nothing to run, so
+# pushes to master do not deploy.
+#
+# Behaviour, as described in PR #3 / README:
+# - Builds on every push to master and on pull requests (build-only there)
+# - Ruby 3.4 / Jekyll 4.x from the repo's Gemfile / Gemfile.lock
+#   (lockfile: Jekyll 4.4.1, Ruby 3.4.5)
+# - Fails the build if a localhost URL (0.0.0.0:4000) appears in _site/
+# - Advisory link check with lychee (non-blocking)
+# - Deploys _site/ to Pages only on push to master
+name: Deploy Jekyll site to Pages
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: Build with Jekyll
+        run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
+
+      - name: Fail on localhost URLs in the built site
+        run: |
+          if grep -rn "0\.0\.0\.0:4000" _site/; then
+            echo "Localhost URLs found in _site/ — refusing to deploy."
+            exit 1
+          fi
+
+      - name: Check links (advisory, non-blocking)
+        uses: lycheeverse/lychee-action@v2
+        continue-on-error: true
+        with:
+          args: --no-progress --verbose _site
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
