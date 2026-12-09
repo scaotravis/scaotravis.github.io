@@ -1,0 +1,31 @@
+---
+layout: default
+---
+
+<section>
+    <div class="section-title">
+        <h2><span>{{ page.categories }}</span></h2>
+    </div>
+
+    <div class="article-post">
+    {% if page.archived %}
+    <div class="alert alert-warning" role="note">
+        Archived teaching materials &mdash; {{ page.term }}. Office hours, links, and exam dates are no longer current.
+    </div>
+    {% endif %}
+
+    {% if page.instructor or page.modality or page.lecture or page.discussion or page.office_hours or page.canvas_url %}
+    <dl>
+        {% if page.instructor %}<dt>Instructor</dt><dd>{{ page.instructor }}</dd>{% endif %}
+        {% if page.modality %}<dt>Modality</dt><dd>{{ page.modality }}</dd>{% endif %}
+        {% if page.lecture %}<dt>Lecture</dt><dd>{{ page.lecture }}</dd>{% endif %}
+        {% if page.discussion %}<dt>Discussion Sections</dt><dd>{{ page.discussion }}</dd>{% endif %}
+        {% if page.office_hours %}<dt>Office Hours</dt><dd>{{ page.office_hours }}</dd>{% endif %}
+        {% if page.canvas_url %}<dt>Canvas</dt><dd><a href="{{ page.canvas_url }}">Canvas course site</a></dd>{% endif %}
+    </dl>
+    {% endif %}
+
+    {{ content }}
+    </div>
+
+</section>
