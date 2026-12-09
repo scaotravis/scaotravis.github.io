@@ -1,8 +1,11 @@
 # Jekyll build output and caches
+_site/
 .jekyll-cache/
 .sass-cache/
 
 # Bundler
+vendor/
+.bundle/
 
 # OS generated files
 .DS_Store
