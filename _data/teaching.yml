@@ -1,0 +1,57 @@
+# Teaching courses, newest first. Single source of truth for the nav
+# dropdown in _layouts/default.html and the course list in
+# _pages/teaching.md. Order matches the previous hand-written nav order.
+- code: sp23-310
+  title: "Econ 310 (Statistics: Measurement in Economics)"
+  term: "2023 Spring"
+  role: Teaching Assistant
+  url: /teaching/sp23-310
+  nav_label: "Sp23: 310"
+- code: fa22-310
+  title: "Econ 310 (Statistics: Measurement in Economics)"
+  term: "2022 Fall"
+  role: Teaching Assistant
+  url: /teaching/fa22-310
+  nav_label: "Fa22: 310"
+- code: su22-phd-stats
+  title: "Statistics Boot Camp for First-Year Social Work Ph.D. Students"
+  term: "2022 Summer"
+  role: Instructor
+  url: /teaching/su22-phd-stats
+  nav_label: "Su22: Boot Camp"
+- code: sp22-310
+  title: "Econ 310 (Statistics: Measurement in Economics)"
+  term: "2022 Spring"
+  role: Teaching Assistant
+  url: /teaching/sp22-310
+  nav_label: "Sp22: 310"
+- code: fa21-310
+  title: "Econ 310 (Statistics: Measurement in Economics)"
+  term: "2021 Fall"
+  role: Teaching Assistant
+  url: /teaching/fa21-310
+  nav_label: "Fa21: 310"
+- code: sp21-400
+  title: "Econ 400 (Intro to Applied Econometrics)"
+  term: "2021 Spring"
+  role: Teaching Assistant
+  url: /teaching/sp21-400
+  nav_label: "Sp21: 400"
+- code: fa20-522
+  title: "Econ 522 (Law and Economics)"
+  term: "2020 Fall"
+  role: Teaching Assistant
+  url: /teaching/fa20-522
+  nav_label: "Fa20: 522"
+- code: sp20-101
+  title: "Econ 101 (Principles of Microeconomics)"
+  term: "2020 Spring"
+  role: Teaching Assistant
+  url: /teaching/sp20-101
+  nav_label: "Sp20: 101"
+- code: fa19-101
+  title: "Econ 101 (Principles of Microeconomics)"
+  term: "2019 Fall"
+  role: Teaching Assistant
+  url: /teaching/fa19-101
+  nav_label: "Fa19: 101"

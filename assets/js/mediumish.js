@@ -1,24 +1,4 @@
 jQuery(document).ready(function($){
-  
-  // fix for stupid ie object cover
-  if (document.documentMode || /Edge/.test(navigator.userAgent)) {
-    jQuery('.featured-box-img-cover').each(function(){
-        var t = jQuery(this),
-            s = 'url(' + t.attr('src') + ')',
-            p = t.parent(),
-            d = jQuery('<div></div>');
-
-        p.append(d);
-        d.css({
-            'height'                : '290',
-            'background-size'       : 'cover',
-            'background-repeat'     : 'no-repeat',
-            'background-position'   : '50% 20%',
-            'background-image'      : s
-        });
-        t.hide();
-    });
-  }
 
   // alertbar later
   $(document).scroll(function () {
@@ -60,81 +40,47 @@ jQuery(document).ready(function($){
       }
     }
   });
-  
-  // Hide Header on on scroll down
-  // var didScroll;
-  // var lastScrollTop = 0;
-  // var delta = 5;
-  // var navbarHeight = $('nav').outerHeight();
 
-  // $(window).scroll(function(event){
-  //     didScroll = true;
-  // });
+  $('.site-content').css('margin-top', $('header').outerHeight() + 'px');
 
-  // setInterval(function() {
-  //     if (didScroll) {
-  //         hasScrolled();
-  //         didScroll = false;
-  //     }
-  // }, 25);
-
-  function hasScrolled() {
-      var st = $(this).scrollTop();
-      
-      // Make sure they scroll more than delta
-      if(Math.abs(lastScrollTop - st) <= delta)
-          return;
-
-      // If they scrolled down and are past the navbar, add class .nav-up.
-      // This is necessary so you never see what is "behind" the navbar.
-      if (st > lastScrollTop && st > navbarHeight){
-          // Scroll Down            
-          $('nav').removeClass('nav-down').addClass('nav-up'); 
-          $('.nav-up').css('top', - $('nav').outerHeight() + 'px');
-         
-      } else {
-          // Scroll Up
-          if(st + $(window).height() < $(document).height()) {               
-              $('nav').removeClass('nav-up').addClass('nav-down');
-              $('.nav-up, .nav-down').css('top', '0px');             
-          }
-      }
-
-      lastScrollTop = st;
-  }
-      
-  $('.site-content').css('margin-top', $('header').outerHeight() + 'px');  
-  
   // Spoilers
   $(document).on('click', '.spoiler', function() {
     $(this).removeClass('spoiler');
-  }); 
+  });
 
-  // Dots modification
-  if (window.location.href.indexOf('teaching/sp22-310') > 0) {
-    var urlLink = '<a href="/teaching/sp22-310" class="active">Sp22: 310</a> <a id="dots-text" onmouseenter="expandingMenu()">More...</a>'
-    document.getElementById("dots").innerHTML = urlLink; 
-    document.close(); 
-  } else if (window.location.href.indexOf('teaching/fa21-310') > 0) {
-    var urlLink = '<a href="/teaching/fa21-310" class="active">Fa21: 310</a> <a id="dots-text" onmouseenter="expandingMenu()">More...</a>'
-    document.getElementById("dots").innerHTML = urlLink; 
-    document.close(); 
-  } else if (window.location.href.indexOf('teaching/sp21-400') > 0) {
-    var urlLink = '<a href="/teaching/sp21-400" class="active">Sp21: 400</a> <a id="dots-text" onmouseenter="expandingMenu()">More...</a>'
-    document.getElementById("dots").innerHTML = urlLink; 
-    document.close(); 
-  } else if (window.location.href.indexOf('teaching/fa20-522') > 0) {
-    var urlLink = '<a href="/teaching/fa20-522" class="active">Fa20: 522</a> <a id="dots-text" onmouseenter="expandingMenu()">More...</a>'
-    document.getElementById("dots").innerHTML = urlLink; 
-    document.close(); 
-  } else if (window.location.href.indexOf('teaching/sp20-101') > 0) {
-    var urlLink = '<a href="/teaching/sp20-101" class="active">Sp20: 101</a> <a id="dots-text" onmouseenter="expandingMenu()">More...</a>'
-    document.getElementById("dots").innerHTML = urlLink; 
-    document.close(); 
-  } else if (window.location.href.indexOf('teaching/fa19-101') > 0) {
-    var urlLink = '<a href="/teaching/fa19-101" class="active">Fa19: 101</a> <a id="dots-text" onmouseenter="expandingMenu()">More...</a>'
-    document.getElementById("dots").innerHTML = urlLink; 
-    document.close(); 
+  // Active Link Highlighter (moved from an inline <script> in
+  // _layouts/default.html <head>)
+  $('a').each(function() {
+    if ($(this).prop('href') == window.location.href) {
+      $(this).addClass('active');
+    }
+  });
+
+  // Teaching dropdown: replace the inline onmouseleave / onmouseenter
+  // handlers that used to live in _layouts/default.html.
+  var dropdown = document.getElementById('teaching-dropdown');
+  var dropdownToggle = document.getElementById('teaching-dropdown-toggle');
+  var dotsText = document.getElementById('dots-text');
+  if (dropdown) {
+    dropdown.addEventListener('mouseleave', closingExpandedMenu);
+    if (dropdownToggle) {
+      dropdown.addEventListener('mouseenter', function () {
+        dropdownToggle.setAttribute('aria-expanded', 'true');
+      });
+      dropdown.addEventListener('mouseleave', function () {
+        dropdownToggle.setAttribute('aria-expanded', 'false');
+      });
+    }
+  }
+  if (dotsText) {
+    dotsText.addEventListener('mouseenter', expandingMenu);
+    dotsText.addEventListener('click', expandingMenu);
+    dotsText.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        expandingMenu();
+      }
+    });
   }
 
   // Get the element with default id and click on it
@@ -146,25 +92,17 @@ jQuery(document).ready(function($){
 
   var activeTab = window.localStorage.getItem('activeTab');
   if (activeTab) {
-      openPage("For-" + activeTab, document.getElementById("default-" + activeTab)); 
+      openPage("For-" + activeTab, document.getElementById("default-" + activeTab));
   }
 
-});   
-
-// deferred style loading
-var loadDeferredStyles = function () {
-var addStylesNode = document.getElementById("deferred-styles");
-var replacement = document.createElement("div");
-replacement.innerHTML = addStylesNode.textContent.innerHTML; 
-document.body.appendChild(replacement);
-addStylesNode.parentElement.removeChild(addStylesNode);
-};
-var raf = window.requestAnimationFrame || window.mozRequestAnimationFrame ||
-window.webkitRequestAnimationFrame || window.msRequestAnimationFrame;
-if (raf) raf(function () {
-window.setTimeout(loadDeferredStyles, 0);
 });
-else window.addEventListener('load', loadDeferredStyles);
+
+// Footer copyright year (moved from an inline document.write script in
+// _layouts/default.html)
+var copyrightYearEl = document.getElementById('copyright-year');
+if (copyrightYearEl) {
+  copyrightYearEl.textContent = new Date().getFullYear();
+}
 
 // full page tab
 function openPage(pageName, elmnt) {
@@ -187,12 +125,10 @@ function openPage(pageName, elmnt) {
   }
 
   // Add the specific color to the button used to open the tab content
-  elmnt.classList.add("active"); 
+  elmnt.classList.add("active");
 
   // Change tabcontent to selected
-  document.getElementById(pageName).classList.add("selected"); 
-
-  document.close(); 
+  document.getElementById(pageName).classList.add("selected");
 }
 
 // Save state of active tab
@@ -207,8 +143,12 @@ function expandingMenu() {
   var dots = document.getElementById("dots");
   var moreText = document.getElementById("more");
 
-  dots.style.display = "none";
-  moreText.style.display = "inline";
+  if (dots) {
+    dots.style.display = "none";
+  }
+  if (moreText) {
+    moreText.style.display = "inline";
+  }
 }
 
 // Close menu
@@ -216,6 +156,10 @@ function closingExpandedMenu() {
   var dots = document.getElementById("dots");
   var moreText = document.getElementById("more");
 
-  dots.style.display = "block";
-  moreText.style.display = "none";
+  if (dots) {
+    dots.style.display = "block";
+  }
+  if (moreText) {
+    moreText.style.display = "none";
+  }
 }

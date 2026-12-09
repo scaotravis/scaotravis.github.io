@@ -3,6 +3,8 @@ layout: page
 title: "hoo"
 categories: Research
 ---
+Archived — this page describes hoo as of May 2019 (version 3.4.5). It is kept for reference; see the hoo repository for any newer version.
+
 
 [\[View hoo on GitHub\]](https://github.com/scaotravis/hoo)
 
@@ -18,7 +20,7 @@ hoo is an R package used for multimodal data analysis. It is used alongside [rEN
 
 hoo creates a ENA accumulated model that can be used by rENA to produce an ENA set. You can call rENA plotting functions on such ENA set to generate points and network plots to analyze connections between player interactions.
 
-For more on how to interpret ENA model and plotted network, consult [Epistemic Analytics Lab](http://www.epistemicanalytics.org/) at University of Wisconsin-Madison.
+For more on how to interpret ENA model and plotted network, consult [Epistemic Analytics Lab](https://www.epistemicanalytics.org/) at University of Wisconsin-Madison.
 
 ## Install hoo in R
 To install this repository in R as a package, run the following commands:
@@ -45,7 +47,7 @@ library(hoo)
 
 ~~*Version 3.3* (March 23, 2019)~~ (pulled on March 24 due to performance decrease)
 
-*Verison 3.2* (January 29, 2019):
+*Version 3.2* (January 29, 2019):
 * Now, all methods from hoo comes with prefix `hoo.`, which helps you distinguish methods called by hoo class.
 
 *Version 3.1* (November 14, 2018):

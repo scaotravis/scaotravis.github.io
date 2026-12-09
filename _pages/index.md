@@ -5,32 +5,9 @@ categories: Welcome
 permalink: /
 ---
 
-<html>
-  <body>
-    <style>
-      @media only screen and (max-width: 767px) {
-        .attributes {
-          margin: 35px 35px 35px 35px;
-          float: center;
-          height: auto;
-          width: auto;
-        }
-      }
-      @media only screen and (min-width: 768px) {
-        .attributes {
-          margin: 5px 1px 1px 30px;
-          float: right;
-          height: 250px;
-          width: 250px;
-        }
-      }
-    </style>
-    <div class="attributes">
-      <img alt="Profile Image"
-        src="{{ site.url }}/assets/images/avatar.jpg">
-    </div>
-  </body>
-</html>
+<div class="attributes">
+  <img alt="Travis Cao" src="{{ "/assets/images/avatar.jpg" | relative_url }}">
+</div>
 
 My government name is **Shengyang Cao**; I go by **Travis**. 
 
