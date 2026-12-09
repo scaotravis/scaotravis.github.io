@@ -1,0 +1,7 @@
+# Treat binary assets as binary so git never tries to diff or merge them.
+*.pdf binary
+*.zip binary
+*.dta binary
+*.jpg binary
+*.png binary
+*.ico binary
