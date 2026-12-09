@@ -1,7 +1,10 @@
 ---
-layout: page
+layout: teaching
 title: "Ph.D. Statistics Boot Camp (Summer 2022)"
 categories: Teaching
+archived: true
+term: "Summer 2022"
+
 ---
 
 ## Statistics Boot Camp for First-Year Social Work Ph.D. Students (Summer 2022)
