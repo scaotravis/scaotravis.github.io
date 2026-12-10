@@ -1,0 +1,109 @@
+# Weekly dependency, link, and CSP checks for scaotravis.github.io
+#
+# DO NOT push this via the GitHub API — workflow files fail there with
+# 403 ("Resource not accessible by integration"). Travis applies it in
+# VSCode or the web UI as .github/workflows/scheduled-checks.yml.
+#
+# What it does, every Monday 09:00 UTC (and on manual dispatch):
+#   1. bundle-audit — checks the Gemfile.lock gems against the Ruby
+#      advisory database (fails the run if a known vulnerability is
+#      found, so it shows up as a failed check).
+#   2. Jekyll build + localhost-URL guard — proves the site still
+#      builds from source (same build as the deploy workflow).
+#   3. Link check with html-proofer — internal links are strict
+#      (fail the run); external links are advisory (continue-on-error),
+#      because LinkedIn/YouTube/Canvas routinely block or rate-limit
+#      automated checks and would otherwise cry wolf every week.
+#   4. CSP hash check — recomputes the SHA-256 hashes of the inline
+#      scripts/styles in _includes/teaching/encrypted-*.html and
+#      verifies each one is allowlisted in _layouts/default.html.
+#      This is the guard for the S9 maintenance warning: if a teaching
+#      page is ever re-encrypted, its decrypt-script hash changes and
+#      this check fails until the CSP meta tag is updated.
+#
+# Action-policy note: this workflow uses ONLY GitHub-created actions
+# (actions/checkout@v4). ruby/setup-ruby@v1 and lycheeverse/lychee-action@v2
+# are BLOCKED by this repo's Actions policy (run 48231612635 failed at
+# startup on them), so Ruby and the check tools are installed with apt
+# and `gem install`, exactly like the deploy workflow (v2, commit d3f12cf).
+name: Weekly dependency and link checks
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ruby and Bundler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ruby-full ruby-dev build-essential
+          export GEM_HOME="$HOME/.gem"
+          export PATH="$GEM_HOME/bin:$PATH"
+          echo "GEM_HOME=$GEM_HOME" >> "$GITHUB_ENV"
+          echo "$GEM_HOME/bin" >> "$GITHUB_PATH"
+          echo "$(ruby -e 'puts Gem.user_dir')/bin" >> "$GITHUB_PATH"
+          gem install bundler -v 2.3.17
+          bundle --version
+
+      - name: Install gems
+        run: bundle install
+
+      - name: Audit locked gems for known vulnerabilities
+        run: |
+          gem install bundler-audit
+          bundle-audit check --update
+
+      - name: Build with Jekyll
+        run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
+
+      - name: Fail on localhost URLs in the built site
+        run: |
+          if grep -rn "0\.0\.0\.0:4000" _site/; then
+            echo "Localhost URLs found in _site/ — refusing to deploy."
+            exit 1
+          fi
+
+      - name: Check CSP hashes match the encrypted teaching includes
+        run: |
+          python3 - << 'PY'
+          import re, hashlib, base64, glob, sys
+          layout = open('_layouts/default.html').read()
+          missing = []
+          for path in sorted(glob.glob('_includes/teaching/encrypted-*.html')):
+              text = open(path, encoding='utf-8', errors='ignore').read()
+              blocks = re.findall(r'<script>(.*?)</script>', text, re.S)
+              blocks += re.findall(r'<style>(.*?)</style>', text, re.S)
+              for block in blocks:
+                  h = 'sha256-' + base64.b64encode(hashlib.sha256(block.encode()).digest()).decode()
+                  if h not in layout:
+                      missing.append((path, h))
+          if missing:
+              print('CSP HASH MISMATCH — these inline scripts/styles are NOT allowlisted in _layouts/default.html:')
+              for path, h in missing:
+                  print(f'  {path}: {h}')
+              print('If a teaching page was re-encrypted, update the CSP meta tag with the new hashes.')
+              sys.exit(1)
+          print('All encrypted-include hashes are allowlisted in the CSP.')
+          PY
+
+      - name: Check internal links (strict)
+        run: |
+          gem install html-proofer
+          htmlproofer ./_site --disable-external --allow-hash-href
+
+      - name: Check external links (advisory, non-blocking)
+        continue-on-error: true
+        run: |
+          htmlproofer ./_site --external-only --allow-hash-href
