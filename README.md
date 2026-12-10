@@ -1,7 +1,7 @@
 # Travis Cao — personal website
 
-Personal website for Travis Cao (Shengyang Cao), Team Lead in Technical
-Solutions at Epic Systems. The site hosts a short bio, a research page
+Personal website for Travis Cao (Shengyang Cao), Product Adoption Lead
+and Team Lead at Epic. The site hosts a short bio, a research page
 (`hoo`), and archived teaching materials from UW–Madison courses
 (2019–2023).
 
@@ -39,18 +39,31 @@ Teaching pages are archived per term (`archived: true` in front matter).
 The per-course pages include a client-side password gate
 (`_includes/teaching/encrypted-*.html`). That gate is a client-side gate
 only — the PDFs under `downloads/teaching/` are public files served by
-this public site. Whether the materials stay public or move behind a
-real authenticated host is an open decision (audit finding S10,
-deferred pending Travis's explicit public-vs-restricted decision);
-nothing has been deleted or moved as part of that decision yet.
+this public site. Decided 2026-12-09 (audit finding S10): the materials
+stay public; the gates were left in place at Travis's request, and
+nothing has been deleted or moved.
+
+## Content Security Policy
+
+The site sends a Content Security Policy via a `<meta>` tag in
+`_layouts/default.html` (audit finding S9). GitHub Pages cannot set
+response headers, so the meta tag is the only mechanism available;
+`frame-ancestors` and reporting directives are not supported in a meta
+CSP and are omitted. There is no other inline script, style, or event
+handler on the site — the only inline code is in the seven encrypted
+teaching includes, and each of their inline scripts/styles is
+allowlisted in the CSP by its SHA-256 hash, so the password gates keep
+working.
+
+**Maintenance warning:** re-encrypting a teaching page changes its
+decrypt-script hash, and the password form will then stop working (the
+browser blocks the changed script). After any re-encryption, recompute
+the SHA-256 hashes of the changed include and update the CSP meta tag
+in `_layouts/default.html`.
 
 ## Open items
 
 - **No CV is hosted in this repo (confirmed 2026-12-08); the home page
   bio + LinkedIn is the current CV surface** (audit finding C1).
-- Removing the already-committed `_site/` / `vendor/` / `.bundle/`
-  directories from git tracking (`git rm -r --cached`) is deferred until
-  the GitHub Actions build is proven to reproduce the site from source
-  alone (audit finding R1).
 
 Made by [Mediumish theme](https://github.com/wowthemesnet/mediumish-theme-jekyll/)
