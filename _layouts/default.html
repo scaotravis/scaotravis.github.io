@@ -5,6 +5,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
+<!-- Content Security Policy (audit finding S9).
+     GitHub Pages cannot set response headers, so a <meta> tag is the
+     only mechanism available. Meta CSPs cannot use frame-ancestors
+     or report-uri/report-to; those are intentionally omitted.
+     R4 is already done on master: there is no other inline script,
+     inline style, or inline event handler anywhere on the site —
+     the ONLY inline code left is in the seven encrypted teaching
+     includes (_includes/teaching/encrypted-*.html, StatiCrypt), and
+     each of their inline scripts/styles is allowlisted below by
+     its SHA-256 hash, so the password gates keep working:
+       script-src 'sha256-+0pPVokrTGddMcgeSloq5Eb3uFdXdhDxGA50wYwqKuI='  — decrypt script (sp23-310)
+       script-src 'sha256-7AdKNQ83JWDqScOIYFYVEGjo4wQr8avttfmsTj2HEd0='  — decrypt script (fa22-310)
+       script-src 'sha256-AFKL4o3oGzd1ikyiGwj7Rh2Smnu1T3JTt3UnxyHtkDg='  — CryptoJS library
+       script-src 'sha256-CxWVhrMzH/btxfXg6CfIGFT7cST0BZSpmPRqhy7ru90='  — CryptoJS library
+       script-src 'sha256-FAL9PikcDBCWtSZLvflXSuwV+iXGTUVJFMV5m0Ub9tQ='  — decrypt script (sp21-400)
+       script-src 'sha256-Mf72qEo55hC2GZ4W76iB/wRmRKoQfSBb44XS885mvpk='  — decrypt script (su22-phd-stats)
+       script-src 'sha256-UvVVA34c1zjm+xScUjhDvqoWo0L420g/YmrMk6Nds3I='  — decrypt script (sp22-310)
+       script-src 'sha256-nmmoeNK+g5k3Ago16j1PvOMS4+mLr4h4CaxRbJSqwiE='  — decrypt script (fa20-522)
+       script-src 'sha256-xtE8wRt371UBONjO9py3kyhSpMVoziYJ8OKb9+s0Fm4='  — decrypt script (fa21-310)
+       style-src  'sha256-jffSmHqOif2zStYlQqosrx2+IHqES7gGIOxMc6dPGxE='  — StatiCrypt form styles (all courses)
+     MAINTENANCE WARNING: re-encrypting a teaching page changes its
+     decrypt-script hash, and the password form will then stop
+     working (the browser blocks the changed script). After any
+     re-encryption, recompute the hashes of the changed include
+     and update this tag. The decrypted page content written by
+     document.write must also not contain inline scripts.
+     jekyll-seo-tag's JSON-LD block is a data block
+     (type=application/ld+json), not executable script, so
+     script-src does not block it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-+0pPVokrTGddMcgeSloq5Eb3uFdXdhDxGA50wYwqKuI=' 'sha256-7AdKNQ83JWDqScOIYFYVEGjo4wQr8avttfmsTj2HEd0=' 'sha256-AFKL4o3oGzd1ikyiGwj7Rh2Smnu1T3JTt3UnxyHtkDg=' 'sha256-CxWVhrMzH/btxfXg6CfIGFT7cST0BZSpmPRqhy7ru90=' 'sha256-FAL9PikcDBCWtSZLvflXSuwV+iXGTUVJFMV5m0Ub9tQ=' 'sha256-Mf72qEo55hC2GZ4W76iB/wRmRKoQfSBb44XS885mvpk=' 'sha256-UvVVA34c1zjm+xScUjhDvqoWo0L420g/YmrMk6Nds3I=' 'sha256-nmmoeNK+g5k3Ago16j1PvOMS4+mLr4h4CaxRbJSqwiE=' 'sha256-xtE8wRt371UBONjO9py3kyhSpMVoziYJ8OKb9+s0Fm4='; style-src 'self' https://cdn.jsdelivr.net https://use.fontawesome.com https://www.w3schools.com https://fonts.googleapis.com 'sha256-jffSmHqOif2zStYlQqosrx2+IHqES7gGIOxMc6dPGxE='; img-src 'self' https:; font-src 'self' https://fonts.gstatic.com https://use.fontawesome.com; connect-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
 <!-- Safari Tab Color -->
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
