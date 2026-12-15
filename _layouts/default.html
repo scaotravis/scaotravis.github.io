@@ -121,7 +121,7 @@
                         <a href="{{ course.url }}"{% if page.url contains course.url %} class="active"{% endif %}>{{ course.nav_label }}</a>
                         {% endfor %}
                         <span id="dots">
-                            {% for course in site.data.teaching offset:3 %}{% if page.url contains course.url %}<a href="{{ course.url }}" class="active">{{ course.nav_label }}</a> {% endif %}{% endfor %}<a id="dots-text" tabindex="0">More...</a>
+                            {% for course in site.data.teaching offset:3 %}{% if page.url contains course.url %}<a href="{{ course.url }}" class="active">{{ course.nav_label }}</a> {% endif %}{% endfor %}<a id="dots-text" tabindex="0" data-proofer-ignore>More...</a>
                         </span>
                         <span id="more">
                             {% for course in site.data.teaching offset:3 %}
